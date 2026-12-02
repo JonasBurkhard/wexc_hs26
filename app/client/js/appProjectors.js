@@ -4,6 +4,7 @@ import {dom}                from "../../../framework/client/js/util/dom.js";
 import {ONE_TO_MANY}        from "../../../framework/client/js/types.js";
 import {AVATAR_URL}             from "./Constants.js";
 import { ARTIST_ARTWORK } from "./appTypes.js";
+import {initGraph } from "./graph-network.js"
 
 export { appProjectors }
 
@@ -40,7 +41,7 @@ const connectorProjector = (workbenchController) => {
                         <select ${ (isOneSide || !isOneToMany) ? "multiple" : ""} size=20 style="display: none">
                             <!-- filled later -->
                         </select>
-                        <div class="g4-options" ${ (isOneSide || !isOneToMany) ? "multiple" : ""} size=20>
+                        <div id="graph" class="g4-options" ${ (isOneSide || !isOneToMany) ? "multiple" : ""} size=20>
                             <!-- filled later -->
                         </div>                     
                         <button class="submit" type="button" commandfor="${rel_meta.relationId}_selection_dialog" command="close">
@@ -78,7 +79,7 @@ const connectorProjector = (workbenchController) => {
                     dialogSelEl.innerHTML = optionsHtml;
                     const optionsHtml2 = manyEntities.map( manyEntity =>
                         `
-                        <div class="g4-option">
+                        <div class="g4-option box">
                             <div>
                                 <img heigth=100 width=100 src="${manyEntity.pictureUrl ?? AVATAR_URL}">
                                 <div data-text="${manyEntity.displayedAs}" value="${manyEntity.id}"></div>
@@ -91,7 +92,19 @@ const connectorProjector = (workbenchController) => {
                         </div>
                             `)
                          .join("");
-                    dialogSelEl2.innerHTML = optionsHtml2;
+                    dialogSelEl2.innerHTML = (
+                        `<button id="add-location-box">Add Location</button>
+                            <dialog id="picker">
+                                <form method="dialog">
+                                    <h2 id="picker-title"></h2>
+                                    <ul id="picker-options"></ul>
+                                    <button value="cancel">Cancel</button>
+                                </form>
+                            </dialog>
+                            ` + optionsHtml2);
+                    const graph = divEl.querySelector('#graph');
+                    const addLocationButton = dialogSelEl2.querySelector('#add-location-box');
+                    initGraph(graph, addLocationButton);
                 });
 
             // navigate from the closed view to the respective entity
