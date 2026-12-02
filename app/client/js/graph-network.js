@@ -1,157 +1,220 @@
-export const initGraph = (graph, addLocationButton)=>{
+import {AVATAR_URL}             from "./Constants.js";
 
-    /* Children of each type */
-    const CHILD_TYPE = {
-        location: 'artist',
-        artist: 'painting',
-        // painting: no children
-    };
+/* Children of each type */
+const CHILD_TYPE = {
+    location: 'artist',
+    artist: 'painting',
+    // painting: no children
+};
 
-    const TYPES = ['location', 'artist', 'painting'];
-    const BOX_SIZE = 120;
+const TYPES = ['location', 'artist', 'painting'];
 
-    /* The options shown in the picker for each type */
-    const OPTIONS = {
-        location: ['Paris', 'Amsterdam', 'Florence', 'Madrid', 'New York'],
-        artist: ['Claude Monet', 'Vincent van Gogh', 'Leonardo da Vinci', 'Frida Kahlo', 'Rembrandt'],
-        painting: ['Water Lilies', 'The Starry Night', 'Mona Lisa', 'The Two Fridas', 'The Night Watch'],
-    };
+let selectedParent = null;
+let selectedChild = null;
 
+let drawingLine = null;
+let startX = 0;
+let startY = 0;
+let isDrawing = false;
+
+/* ---------- Dragging  ---------- */
+let dragged = null;   // the box being dragged
+let offsetX = 0;      // where inside the box it was grabbed
+let offsetY = 0;
+
+let graph;
+let modifyRelation;
+
+export const initGraph = (graph_div, addLocationButton, entities, entityParent, relationModificationFunction)=>{
     const counters = {};
+    graph = graph_div
+    modifyRelation = relationModificationFunction;
+    entities.forEach((e, index)=>{
+        const box = createBox(
+            TYPES[2],
+            e.displayedAs,
+            400,
+            10 + index*60,
+            counters,
+            e,
+            relationModificationFunction
+        );
+        graph.append(box);
+    });
+    const parentBox = createBox(
+        TYPES[1],
+        entityParent.displayedAs,
+        200,
+        50,
+        counters,
+        entityParent,
+        relationModificationFunction
+    );
+    graph.append(parentBox);
     for (const type of TYPES) {
-        counters[type] = graph.querySelectorAll(`.box.${type}`).length;
-    }
-
-    /* ---------- Creating boxes and links ---------- */
-
-    const getType = (box) => TYPES.find((type) => box.classList.contains(type));
-
-    /* Adds a "+" button to a box if its type can have children */
-    const addPlusButton = (box) => {
-        const childType = CHILD_TYPE[getType(box)];
-        if (!childType || box.querySelector('.add-connection')) return;
-
-        const button = document.createElement('button');
-        button.className = 'add-connection';
-        button.textContent = '+';
-        button.title = `Add ${childType}`;
-        box.append(button);
+         counters[type] = graph.querySelectorAll(`.box.${type}`).length;
     };
-
-    /* Creates Div Element for a Box */
-    const createBox = (type, label, left, top) => {
-        counters[type]++;
-        const box = document.createElement('div');
-        box.className = `box ${type}`;
-        box.setAttribute('name', `--${type}-box-${counters[type]}`);
-        box.style.left = left + 'px';
-        box.style.top = top + 'px';
-
-        const text = document.createElement('span');
-        text.className = 'label';
-        text.textContent = label;
-        box.append(text);
-
-        addPlusButton(box);
-        return box;
-    };
-
-    /* Builds Div Element for a Link */
-    const createLink = (fromBox, toBox) => {
-        const link = document.createElement('div');
-        link.className = 'link';
-        link.setAttribute('x', fromBox.getAttribute('name'));
-        link.setAttribute('y', toBox.getAttribute('name'));
-        link.innerHTML = '<a></a><b></b><c></c><d></d>';
-        return link;
-    };
-
-    /* Picker dialog */
-    const picker = document.querySelector('#picker');
-    const pickerTitle = document.querySelector('#picker-title');
-    const pickerOptions = document.querySelector('#picker-options');
-
-    const choose = (type) => new Promise((resolve) => {
-        pickerTitle.textContent = `Choose a ${type}`;
-        pickerOptions.replaceChildren(...OPTIONS[type].map((option) => {
-            const item = document.createElement('li');
-            const button = document.createElement('button');
-            button.value = option;
-            button.textContent = option;
-            item.append(button);
-            return item;
-        }));
-
-        picker.returnValue = '';
-        picker.addEventListener('close', () => {
-            const value = picker.returnValue;
-            resolve(value && value !== 'cancel' ? value : null);
-        }, { once: true });
-        picker.showModal();
-    });
-
-    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-
-    /* Creates a child box near its parent and connects them */
-    const addConnectedBox = async (parentBox) => {
-        const childType = CHILD_TYPE[getType(parentBox)];
-        if (!childType) return;
-
-        const label = await choose(childType);
-        if (!label) return;           // cancelled
-
-        const rect = parentBox.getBoundingClientRect();
-        const left = clamp(rect.left + Math.random() * 400 - 200, 0, innerWidth - BOX_SIZE);
-        const top = clamp(rect.top + 150 + Math.random() * 100, 0, innerHeight - BOX_SIZE);
-
-        const child = createBox(childType, label, left, top);
-        // Order matters: an anchor must come before the element anchored to it
-        graph.append(child, createLink(parentBox, child));
-    };
-
-    graph.querySelectorAll('.box').forEach(addPlusButton);
-
-    /* Button to add unconnected location */
-    addLocationButton.addEventListener('click', async () => {
-        const label = await choose('location');
-        if (!label) return;           // cancelled
-
-        const left = Math.random() * (innerWidth - BOX_SIZE);
-        const top = Math.random() * (innerHeight - BOX_SIZE);
-        graph.append(createBox('location', label, left, top));
-    });
-
-    /* Add Button Listener */
-    graph.addEventListener('click', (e) => {
-        const button = e.target.closest('.add-connection');
-        if (!button) return;
-        addConnectedBox(button.closest('.box'));
-    });
-
-    /* ---------- Dragging  ---------- */
-    let dragged = null;   // the box being dragged
-    let offsetX = 0;      // where inside the box it was grabbed
-    let offsetY = 0;
-
-    document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.add-connection')) return;  // clicking "+" is not a drag
-        const box = e.target.closest('.box');
-        if (!box) return;
-
-        e.preventDefault();
-        dragged = box;
-        const rect = box.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
-    });
-
-    document.addEventListener('pointermove', (e) => {
-        if (!dragged) return;
-        dragged.style.left = (e.clientX - offsetX) + 'px';
-        dragged.style.top = (e.clientY - offsetY) + 'px';
-    });
-
-    document.addEventListener('pointerup', () => {
-        dragged = null;
-    });
 }
+
+/* Creates Div Element for a Box */
+const createBox = (type, label, left, top,counters, entity, relationModificationFunction) => {
+    counters[type]++;
+    const box = document.createElement('div');
+    box.className = `box ${type} g4-option`;
+    box.setAttribute('name', `--${type}-box-${counters[type]}`);
+    box.style.left = left + 'px';
+    box.style.top = top + 'px';
+    const text = document.createElement('span');
+    text.className = 'label';
+    text.textContent = label;
+    box.append(text);
+
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    const img = document.createElement('img');
+    img.height = 100;
+    img.width = 100;
+    img.src = entity.pictureUrl ?? AVATAR_URL;
+    icon.append(img);
+    box.append(icon);
+
+    box.append(dockingRing(type, entity.id, relationModificationFunction))
+    return box;
+};
+
+const dockingRing = (type, entityId, relationModificationFunction) => {
+    const ring = document.createElement('div');
+    switch (type) {
+        case 'painting': {
+            ring.className = 'docking-ring left';
+            ring.onpointerdown = (e) => {
+                e.stopPropagation();
+                selectedChild = entityId;
+                selectedParent = null;
+                onDrawingStarted(e);
+            };
+            break;
+        }
+        case 'artist': {
+            ring.className = 'docking-ring right';
+            ring.onpointerdown = (e) => {
+                e.stopPropagation();
+                selectedParent = entityId;
+                selectedChild = null;
+                onDrawingStarted(e);
+            };
+            break;
+        }
+    }
+    return ring;
+};
+
+const onDrawingStarted = (e) => {
+    isDrawing = true;
+    const rect = graph.getBoundingClientRect();
+    startX = e.clientX - rect.left;
+    startY = e.clientY - rect.top;
+    drawingLine = document.createElement('div');
+    drawingLine.className = 'temp-line';
+    graph.append(drawingLine);
+    updateTempLine(e);
+};
+
+const updateTempLine = (e) => {
+    if (!drawingLine) return;
+    const rect = graph.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const dx = mouseX - startX;
+    const dy = mouseY - startY;
+    const length = Math.sqrt(dx * dx + dy * dy);
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    drawingLine.style.width = `${length}px`;
+    drawingLine.style.left = `${startX}px`;
+    drawingLine.style.top = `${startY}px`;
+    drawingLine.style.transform = `rotate(${angle}deg)`;
+};
+
+const onDrawingReleased = (relationModificationFunction) => {
+    if (drawingLine) {
+        drawingLine.remove();
+        drawingLine = null;
+    }
+    isDrawing = false;
+    console.log("selected child:", selectedChild);
+    console.log("selected parent:", selectedParent);
+    if (selectedChild !== null && selectedParent !== null) {
+        relationModificationFunction([selectedChild]);
+    }
+    selectedChild = null;
+    selectedParent = null;
+};
+
+const cancelDrawing = () => {
+    drawingLine?.remove();
+    drawingLine = null;
+
+    isDrawing = false;
+    selectedChild = null;
+    selectedParent = null;
+};
+
+/* Builds Div Element for a Link */
+const createLink = (fromBox, toBox) => {
+    const link = document.createElement('div');
+    link.className = 'link';
+    link.setAttribute('x', fromBox.getAttribute('name'));
+    link.setAttribute('y', toBox.getAttribute('name'));
+    link.innerHTML = '<a></a><b></b><c></c><d></d>';
+    return link;
+};
+
+// Start either drawing or dragging
+document.addEventListener('pointerdown', (e) => {
+    // Ignore clicks on docking rings (they handle themselves)
+    if (e.target.closest('.docking-ring')) return;
+    if (e.target.closest('.add-connection')) return;
+    const box = e.target.closest('.box');
+    if (!box) return;
+    e.preventDefault();
+    // Start dragging
+    dragged = box;
+    const rect = box.getBoundingClientRect();
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+});
+
+
+// Move either the temporary line or the dragged box
+document.addEventListener('pointermove', (e) => {
+    if (isDrawing) {
+        updateTempLine(e);
+        return;
+    }
+    if (dragged) {
+        const rect = graph.getBoundingClientRect();
+        dragged.style.left = (e.clientX - rect.left - offsetX) + 'px';
+        dragged.style.top = (e.clientY - rect.top - offsetY) + 'px';
+    }
+});
+
+
+// Finish drawing or dragging
+document.addEventListener('pointerup', (e) => {
+    if (isDrawing) {
+        const releasedOnRing = e.target.closest('.docking-ring');
+        if (releasedOnRing) {
+            const isValidConnection =
+                (selectedParent !== null && releasedOnRing.classList.contains('left')) ||
+                (selectedChild !== null && releasedOnRing.classList.contains('right'));
+            if (isValidConnection) {
+                onDrawingReleased(modifyRelation);
+            } else {
+                cancelDrawing();
+            }
+        } else {
+            cancelDrawing();
+        }
+    }
+    dragged = null;
+});

@@ -22,6 +22,7 @@ img{
 }
 
 .g4-option{
+    position: relative;
     height: var(--pill-height);
     transition: height 0.3s, border-radius 0.3s;
     transition-timing-function: ease-in-out;
@@ -50,6 +51,38 @@ img{
         aspect-ratio: 1;
         height: 100%;
     }
+    .docking-ring{
+        z-index: 10;
+        width: 20px;
+        height: 20px;
+        min-height: 0;
+        border-radius: 100%;
+        border: solid black 1px;
+        position: absolute;
+        top: calc(50%-10px);
+        background-color: white;
+    }
+    .docking-ring.left{
+        left: -10px;
+    }
+    .docking-ring.right{
+        right: -10px;
+    }
+}
+
+.graph {
+    position: relative;
+}
+
+.temp-line {
+    position: absolute;
+    height: 3px;
+    min-height: 3px;
+    max-height: 3px;
+    background: #3498db;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    z-index: 1000;
 }
 
 .g4-option.expanded{

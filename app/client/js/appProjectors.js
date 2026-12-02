@@ -62,36 +62,67 @@ const connectorProjector = (workbenchController) => {
 
             // --- data binding ---
 
+
+            // calback definition
+            const relationModificationFunction = (selectedIds) => {
+                const relationService = workbenchController.getRelationService(rel_meta.relationId);
+                relationService
+                    .getAll()
+                    .then ( relations => { // Note: this is complex and might better go into a controller
+                        // first remove all relations that might get in the way, then add the selected ones
+                        const removePromises =
+                            relations
+                            .filter(rel => { // remove all artw for this artist
+                                if (rel[ourKey]===entity.id) return true;
+                                if ( ! isOneToMany) return false;
+                                // we are in a one-to-many relation, therefore:
+                                // remove the artwork if we will set it but some else might be in a relation
+                                if ( selectedIds.indexOf( rel[otherKey]) > -1 ) return true;
+                                return false;
+                            })
+                            .map( relation => {
+                                return relationService.removeById(relation.id);
+                        });
+                        // make sure all removals are finished before we add the selection
+                        Promise.all(removePromises)
+                           .then( _ => {
+                               selectedIds.forEach( manyId => {
+                                   relationService.add({[ourKey]:entity.id, [otherKey]:manyId});
+                               })
+                           })
+                    });
+            };
+
             // before the dialog opens, fill the options with all available artworks
             workbenchController
                 .getAllEntities(otherTable)
                 .then(manyEntities => {
-                    const optionsHtml = manyEntities.map( manyEntity =>
-                        `<option 
-                            data-text="${manyEntity.displayedAs}" 
-                            value="${manyEntity.id}"
-                            >
-                            <span class="icon"><img heigth=100 width=100 src="${manyEntity.pictureUrl ?? AVATAR_URL}"></span>
-                            <span class="option-label">${manyEntity.displayedAs}</span>                            
-                            </option>
-                            `)
-                         .join("");
-                    dialogSelEl.innerHTML = optionsHtml;
-                    const optionsHtml2 = manyEntities.map( manyEntity =>
-                        `
-                        <div class="g4-option box">
-                            <div>
-                                <img heigth=100 width=100 src="${manyEntity.pictureUrl ?? AVATAR_URL}">
-                                <div data-text="${manyEntity.displayedAs}" value="${manyEntity.id}"></div>
-                                <span class="option-label">${manyEntity.displayedAs}</span>
-                                <button onclick="this.parentElement.parentElement.classList.toggle('expanded')">v</button>
-                            </div>
-                            <div class="hidden">
-                                <p>Material: ${manyEntity.material}</p>
-                            </div>
-                        </div>
-                            `)
-                         .join("");
+                    // const optionsHtml = manyEntities.map( manyEntity =>
+                    //     `<option 
+                    //         data-text="${manyEntity.displayedAs}" 
+                    //         value="${manyEntity.id}"
+                    //         >
+                    //         <span class="icon"><img heigth=100 width=100 src="${manyEntity.pictureUrl ?? AVATAR_URL}"></span>
+                    //         <span class="option-label">${manyEntity.displayedAs}</span>                            
+                    //         </option>
+                    //         `)
+                    //      .join("");
+                    // dialogSelEl.innerHTML = optionsHtml;
+                    // const optionsHtml2 = manyEntities.map( manyEntity =>
+                    //     `
+                    //     <div class="g4-option box">
+                    //         <div>
+                    //             <img heigth=100 width=100 src="${manyEntity.pictureUrl ?? AVATAR_URL}">
+                    //             <div data-text="${manyEntity.displayedAs}" value="${manyEntity.id}"></div>
+                    //             <span class="option-label">${manyEntity.displayedAs}</span>
+                    //             <button onclick="this.parentElement.parentElement.classList.toggle('expanded')">v</button>
+                    //         </div>
+                    //         <div class="hidden">
+                    //             <p>Material: ${manyEntity.material}</p>
+                    //         </div>
+                    //     </div>
+                    //         `)
+                    //      .join("");
                     dialogSelEl2.innerHTML = (
                         `<button id="add-location-box">Add Location</button>
                             <dialog id="picker">
@@ -101,10 +132,10 @@ const connectorProjector = (workbenchController) => {
                                     <button value="cancel">Cancel</button>
                                 </form>
                             </dialog>
-                            ` + optionsHtml2);
+                            ` );
                     const graph = divEl.querySelector('#graph');
                     const addLocationButton = dialogSelEl2.querySelector('#add-location-box');
-                    initGraph(graph, addLocationButton);
+                    initGraph(graph, addLocationButton, manyEntities, label, relationModificationFunction);
                 });
 
             // navigate from the closed view to the respective entity
