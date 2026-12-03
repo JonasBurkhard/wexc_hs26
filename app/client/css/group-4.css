@@ -42,6 +42,7 @@ img {
     }
 
     .docking-ring {
+        anchor-name: attr(name type(<custom-ident>));
         z-index: 10;
         width: 20px;
         height: 20px;
@@ -230,7 +231,7 @@ img {
     /* lines never block clicks or drags on the boxes */
     --b: 10px;
     /* line thickness */
-    --s: 60px;
+    --s: 0px;
     /* box size */
     --d: 150px;
     /* offset */

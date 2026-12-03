@@ -89,7 +89,10 @@ const createBox = (type, label, left, top, counters, entity, relationModificatio
     text.textContent = label;
 
     box.append(icon, text);
-    box.append(dockingRing(type, entity.id, relationModificationFunction));
+    
+    const ring = dockingRing(type, entity.id, relationModificationFunction);
+    ring.setAttribute('name', `--${type}-ring-${counters[type]}`);
+    box.append(ring);
 
     return box;
 };
@@ -195,8 +198,8 @@ const cancelDrawing = () => {
 const createLink = (fromBox, toBox) => {
     const link = document.createElement('div');
     link.className = 'link';
-    link.setAttribute('x', fromBox.getAttribute('name'));
-    link.setAttribute('y', toBox.getAttribute('name'));
+    link.setAttribute('x', fromBox.querySelector('.docking-ring').getAttribute('name'));
+    link.setAttribute('y', toBox.querySelector('.docking-ring').getAttribute('name'));
     link.innerHTML = '<a></a><b></b><c></c><d></d>';
     return link;
 };
