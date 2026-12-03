@@ -28,18 +28,9 @@ img {
     object-fit: contain;
 }
 
-.g4-option {
+#graph {
     position: relative;
-    height: var(--pill-height);
-    transition: height 0.3s, border-radius 0.3s;
-    transition-timing-function: ease-in-out;
-    min-height: var(--pill-height);
-    width: calc(var(--pill-height)*8);
-    display: flex;
-    flex-direction: column;
-    background-color: lightgray;
-    border-radius: calc(var(--pill-height)/2);
-    padding: var(--space-m);
+    user-select: none;
 
     >.hidden {
         display: none;
@@ -111,16 +102,20 @@ img {
 
 /* Box layout */
 .box {
+    position: absolute;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
-    width: 240px;
-    height: 60px;
-    min-height: 60px;
+    width: calc(var(--pill-height)*5);
+    height: var(--pill-height);
+    min-height: var(--pill-height);
     padding: 8px 8px 8px 32px;
     box-sizing: border-box;
+    border-radius: calc(var(--pill-height)/2);
+    transition: height 0.3s, border-radius 0.3s;
+    transition-timing-function: ease-in-out;
 }
 
 /* Image */
