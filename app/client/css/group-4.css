@@ -102,6 +102,7 @@ img {
 
 /* Box layout */
 .box {
+    anchor-name: attr(name type(<custom-ident>));
     position: absolute;
     display: flex;
     flex-direction: row;
