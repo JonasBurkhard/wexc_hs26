@@ -1,10 +1,10 @@
 :root {
     --pill-height: 3rem;
-    --expanded-height:20rem;
+    --expanded-height: 20rem;
     --space-m: 4px;
 }
 
-dialog{
+dialog {
     width: 90dvw;
     height: 90dvh;
     animation-name: stretch_open;
@@ -13,15 +13,22 @@ dialog{
 }
 
 @keyframes stretch_open {
-  from {height: 30dvh; width: 30dvw;}
-  to {height: 90dvh; width: 90dvw;}
+    from {
+        height: 30dvh;
+        width: 30dvw;
+    }
+
+    to {
+        height: 90dvh;
+        width: 90dvw;
+    }
 }
 
-img{
+img {
     object-fit: contain;
 }
 
-.g4-option{
+.g4-option {
     position: relative;
     height: var(--pill-height);
     transition: height 0.3s, border-radius 0.3s;
@@ -33,25 +40,17 @@ img{
     background-color: lightgray;
     border-radius: calc(var(--pill-height)/2);
     padding: var(--space-m);
-    > div{
-        width: 100%;
-        height: var(--pill-height);
-        min-height: var(--pill-height);
-        display: flex;
-        gap: 0.5rem;
-        button{
-            margin-left: auto;
-            border-radius: 999px;
-        }
-    }
-    >.hidden{
+
+    >.hidden {
         display: none;
     }
-    img{
+
+    img {
         aspect-ratio: 1;
         height: 100%;
     }
-    .docking-ring{
+
+    .docking-ring {
         z-index: 10;
         width: 20px;
         height: 20px;
@@ -59,19 +58,17 @@ img{
         border-radius: 100%;
         border: solid black 1px;
         position: absolute;
-        top: calc(50%-10px);
+        top: calc(50% - 10px);
         background-color: white;
     }
-    .docking-ring.left{
+
+    .docking-ring.left {
         left: -10px;
     }
-    .docking-ring.right{
+
+    .docking-ring.right {
         right: -10px;
     }
-}
-
-.graph {
-    position: relative;
 }
 
 .temp-line {
@@ -85,7 +82,7 @@ img{
     z-index: 1000;
 }
 
-.g4-option.expanded{
+/* .g4-option.expanded{
     height: var(--expanded-height);
     border-radius: var(--space-m);
     > div{
@@ -100,49 +97,90 @@ img{
     button{
         transform: rotate(180deg);
     }
-}
+} */
 
 /* Graph network */
 
 #add-location-box {
-    position: fixed;
+    position: absolute;
     top: 1rem;
     left: 1rem;
-    z-index: 2; /* above the boxes */
+    z-index: 2;
+    /* above the boxes */
 }
 
+/* Box layout */
 .box {
-    position: absolute;
-    touch-action: none;
-    width: 120px;
-    aspect-ratio: 1;
-    border-radius: 15px;
-    cursor: grab;
-    z-index: 1; /* boxes above the lines */
-    anchor-name: attr(name type(<custom-ident>)); /* Set anchor name */
-}
-
-/* Name shown on the box */
-.box {
-    display: grid;
-    place-items: center;
-    padding: 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 240px;
+    height: 60px;
+    min-height: 60px;
+    padding: 8px 8px 8px 32px;
     box-sizing: border-box;
-    color: #fff;
-    font: 600 14px/1.2 system-ui, sans-serif;
-    text-align: center;
-    user-select: none;
+}
+
+/* Image */
+.box .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 45px;
+    width: 45px;
+    height: 45px;
+    min-height: 0;
+}
+
+.box .icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Title */
+.box .label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+
+/* Keep docking rings positioned independently */
+.box .docking-ring {
+    flex: none;
 }
 
 /* Colors per type */
-.box.location { background: #45ADA8; }
-.box.artist   { background: #FA6900; }
-.box.painting { background: #9B59B6; }
+.box.location {
+    background: #45ADA8;
+}
+
+.box.artist {
+    background: #FA6900;
+}
+
+.box.painting {
+    background: #9B59B6;
+}
 
 /* Starting positions of the boxes written in the HTML (JS sets left/top for new ones) */
-.box[name="--location-box-1"] { left: 10%; top: 10%; }
-.box[name="--artist-box-1"]   { left: 45%; top: 40%; }
-.box[name="--painting-box-1"] { left: 75%; top: 70%; }
+.box[name="--location-box-1"] {
+    left: 10%;
+    top: 10%;
+}
+
+.box[name="--artist-box-1"] {
+    left: 45%;
+    top: 40%;
+}
+
+.box[name="--painting-box-1"] {
+    left: 75%;
+    top: 70%;
+}
 
 /* "+" button inside location and artist boxes */
 .add-connection {
@@ -166,33 +204,74 @@ img{
     padding: 1rem 1.5rem;
     font-family: system-ui, sans-serif;
 }
-#picker::backdrop { background: rgb(0 0 0 / .4); }
-#picker h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
-#picker ul { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .4rem; }
-#picker ul button { width: 100%; padding: .5rem 1rem; text-align: left; cursor: pointer; }
+
+#picker::backdrop {
+    background: rgb(0 0 0 / .4);
+}
+
+#picker h2 {
+    margin: 0 0 .75rem;
+    font-size: 1.1rem;
+}
+
+#picker ul {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: .4rem;
+}
+
+#picker ul button {
+    width: 100%;
+    padding: .5rem 1rem;
+    text-align: left;
+    cursor: pointer;
+}
 
 .link {
-    pointer-events: none; /* lines never block clicks or drags on the boxes */
-    --b: 10px;      /* line thickness */
-    --s: 60px;      /* box size */
-    --d: 150px;     /* offset */
+    pointer-events: none;
+    /* lines never block clicks or drags on the boxes */
+    --b: 10px;
+    /* line thickness */
+    --s: 60px;
+    /* box size */
+    --d: 150px;
+    /* offset */
 
-    --x: attr(x type(<custom-ident>)); /* reads attribute x from .link element as a identifier */
+    --x: attr(x type(<custom-ident>));
+    /* reads attribute x from .link element as a identifier */
     --y: attr(y type(<custom-ident>));
 }
 
 /* Calculate center points of boxes */
 .link * {
     position: absolute;
-    --_x: calc(anchor(var(--x) inside) + anchor-size(var(--x))/2 - .1px); /* Edge + Size / 2 = Center */
+    --_x: calc(anchor(var(--x) inside) + anchor-size(var(--x))/2 - .1px);
+    /* Edge + Size / 2 = Center */
     --_y: calc(anchor(var(--y) inside) + anchor-size(var(--y))/2);
     container-type: size;
 }
 
-.link :is(a,b) {top:  var(--_x); bottom: var(--_y)}
-.link :is(a,c) {left: var(--_x); right:  var(--_y)}
-.link :is(c,d) {top:  var(--_y); bottom: var(--_x)}
-.link :is(b,d) {left: var(--_y); right:  var(--_x)}
+.link :is(a, b) {
+    top: var(--_x);
+    bottom: var(--_y)
+}
+
+.link :is(a, c) {
+    left: var(--_x);
+    right: var(--_y)
+}
+
+.link :is(c, d) {
+    top: var(--_y);
+    bottom: var(--_x)
+}
+
+.link :is(b, d) {
+    left: var(--_y);
+    right: var(--_x)
+}
 
 .link *:before,
 .link *:after {
@@ -200,46 +279,47 @@ img{
     position: absolute;
     inset: calc(-1*var(--b));
     border: var(--b) solid #556270;
-    display: if(style(calc(sign(1cqw)*sign(1cqh)) = 0):none);
+    display: if(style(calc(sign(1cqw)*sign(1cqh))=0):none);
     transition: .3s linear;
 }
 
 /* control when each shape is visible based on the distance between the boxes */
 .link *:before,
 .link *:after {
-    border-shape: if(
-            style((hypot(100cqw,100cqh) < 200px)):
-    var(--shape1);
-style((100cqh < 200px) and (100cqh < 100cqw)):
-var(--shape2);
-style((100cqw < 250px) and (100cqh > 100cqw)):
-var(--shape3);
-    else:
-            var(--shape4))
-padding-box;
+    border-shape: if(style((hypot(100cqw, 100cqh) < 200px)): var(--shape1);
+            style((100cqh < 200px) and (100cqh < 100cqw)): var(--shape2);
+            style((100cqw < 250px) and (100cqh > 100cqw)): var(--shape3);
+            else: var(--shape4)) padding-box;
 }
 
 /* the shapes of the lines */
 .link *:before {
-    --shape1: shape(from 0 0,curve to 50% 50% with 50% 50%,smooth to 100% 100%);
-    --shape2: shape(from var(--s) 0,curve to 50% 50% with 50% 50%,smooth to calc(100% - var(--s)) 100%);
-    --shape3: shape(from 0 var(--s),curve to 50% 50% with 50% 50%,smooth to 100% calc(100% - var(--s)));
-    --shape4: shape(from var(--s) 0,curve to 50% 50% with calc(var(--s) + var(--d)) 0,smooth to calc(100% - var(--s)) 100%);
+    --shape1: shape(from 0 0, curve to 50% 50% with 50% 50%, smooth to 100% 100%);
+    --shape2: shape(from var(--s) 0, curve to 50% 50% with 50% 50%, smooth to calc(100% - var(--s)) 100%);
+    --shape3: shape(from 0 var(--s), curve to 50% 50% with 50% 50%, smooth to 100% calc(100% - var(--s)));
+    --shape4: shape(from var(--s) 0, curve to 50% 50% with calc(var(--s) + var(--d)) 0, smooth to calc(100% - var(--s)) 100%);
 }
 
 /* the shapes of the dots */
 .link *:after {
-    --shape1: shape(from calc(var(--b)/2) 0,arc by 0 .1px of calc(var(--b)/2) large,
-    move to calc(100% + var(--b)/2) 100%,arc by 0 .1px of calc(var(--b)/2) large);
-    --shape2: shape(from calc(var(--s) + var(--b)/2) 0,arc by 0 .1px of calc(var(--b)/2) large,
-    move to calc(100% - var(--s) + var(--b)/2) 100%,arc by 0 .1px of calc(var(--b)/2) large);
-    --shape3: shape(from calc(var(--b)/2) var(--s),arc by 0 .1px of calc(var(--b)/2) large,
-    move to calc(100% + var(--b)/2) calc(100% - var(--s)),arc by 0 .1px of calc(var(--b)/2) large);
-    --shape4: shape(from calc(var(--s) + var(--b)/2) 0,arc by 0 .1px of calc(var(--b)/2) large,
-    move to calc(100% - var(--s) + var(--b)/2) 100%,arc by 0 .1px of calc(var(--b)/2) large);
+    --shape1: shape(from calc(var(--b)/2) 0, arc by 0 .1px of calc(var(--b)/2) large,
+            move to calc(100% + var(--b)/2) 100%, arc by 0 .1px of calc(var(--b)/2) large);
+    --shape2: shape(from calc(var(--s) + var(--b)/2) 0, arc by 0 .1px of calc(var(--b)/2) large,
+            move to calc(100% - var(--s) + var(--b)/2) 100%, arc by 0 .1px of calc(var(--b)/2) large);
+    --shape3: shape(from calc(var(--b)/2) var(--s), arc by 0 .1px of calc(var(--b)/2) large,
+            move to calc(100% + var(--b)/2) calc(100% - var(--s)), arc by 0 .1px of calc(var(--b)/2) large);
+    --shape4: shape(from calc(var(--s) + var(--b)/2) 0, arc by 0 .1px of calc(var(--b)/2) large,
+            move to calc(100% - var(--s) + var(--b)/2) 100%, arc by 0 .1px of calc(var(--b)/2) large);
 }
 
-.link b {scale: -1  1}
-.link c {scale:  1 -1}
-.link d {scale: -1 -1}
+.link b {
+    scale: -1 1
+}
 
+.link c {
+    scale: 1 -1
+}
+
+.link d {
+    scale: -1 -1
+}
