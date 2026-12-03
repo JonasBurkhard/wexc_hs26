@@ -278,6 +278,12 @@ img {
     border: var(--b) solid #556270;
     display: if(style(calc(sign(1cqw)*sign(1cqh))=0):none);
     transition: .3s linear;
+    pointer-events: auto;
+}
+
+.link:hover *:before,
+.link:hover *:after {
+    border: var(--b) solid red;
 }
 
 /* control when each shape is visible based on the distance between the boxes */
