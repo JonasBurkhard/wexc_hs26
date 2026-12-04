@@ -74,23 +74,6 @@ img {
     z-index: 1000;
 }
 
-/* .g4-option.expanded{
-    height: var(--expanded-height);
-    border-radius: var(--space-m);
-    > div{
-        height: calc(var(--pill-height)*3);
-    }
-    img{
-        height: 100%;
-    }
-    .hidden{
-        display: block;
-    }
-    button{
-        transform: rotate(180deg);
-    }
-} */
-
 /* Graph network */
 
 #add-location-box {

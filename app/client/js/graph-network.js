@@ -9,30 +9,32 @@ const CHILD_TYPE = {
 
 const TYPES = ['location', 'artist', 'painting'];
 
-let selectedParentId = null;
-let selectedChildId = null;
-let selectedArtworks = null;
+let selectedParentId = null;    // String
+let selectedChildId = null;     // String
+let selectedArtworks = null;    // Vec<String>
 
-let drawingLine = null;
-let startX = 0;
-let startY = 0;
-let isDrawing = false;
+let drawingLine = null;     // bool
+let startX = 0;             // f32
+let startY = 0;             // f32
+let isDrawing = false;      // bool
 
 /* ---------- Dragging  ---------- */
-let dragged = null;   // the box being dragged
-let offsetX = 0;      // where inside the box it was grabbed
-let offsetY = 0;
+let dragged = null;     // bool   the box being dragged
+let offsetX = 0;        // f32    where inside the box it was grabbed
+let offsetY = 0;        // f32
 
-let graph;
-let modifyRelation;
+let graph;              // HTML?
+let modifyRelation;     // Impl Fn(Vec<String>)
 
-export const initGraph = async (graph_div, addLocationButton, entities, entityParent, already_selected_artworks, relationModificationFunction) => {
+
+/// saves shared variables to moule level and initializes artist and artworks cards. Also draws already existing relations as links.
+export const initGraph = async (graphDiv, addLocationButton, entities, entityParent, alreadySelectedArtworks, relationModificationFunction) => {
     const counters = {};
-    graph = graph_div
+    graph = graphDiv
     modifyRelation = relationModificationFunction;
-    // Vec<String>>
-    selectedArtworks = await already_selected_artworks;
+    selectedArtworks = await alreadySelectedArtworks;
     selectedArtworks.map(x => x.toString())
+    
     const parentBox = createBox(
         TYPES[1],
         entityParent.displayedAs,
@@ -43,6 +45,7 @@ export const initGraph = async (graph_div, addLocationButton, entities, entityPa
         relationModificationFunction
     );
     graph.append(parentBox);
+    
     entities.forEach((e, index) => {
         const box = createBox(
             TYPES[2],
@@ -66,6 +69,7 @@ export const initGraph = async (graph_div, addLocationButton, entities, entityPa
     };
 }
 
+
 /* Creates Div Element for a Box */
 const createBox = (type, label, left, top, counters, entity, relationModificationFunction) => {
     counters[type] = (counters[type] ?? 0) + 1;
@@ -88,27 +92,25 @@ const createBox = (type, label, left, top, counters, entity, relationModificatio
     text.className = 'label';
     text.textContent = label;
 
-    box.append(icon, text);
-    
-    const ring = dockingRing(type, entity.id, relationModificationFunction);
+    const ring = dockingRing(type, entity.id);
     ring.setAttribute('name', `--${type}-ring-${counters[type]}`);
-    box.append(ring);
 
+    box.append(icon, text, ring);
     return box;
 };
+
 
 const getBoxByEntityId = (id) =>
     graph.querySelector(`.box[data-entity-id="${id}"]`);
 
-const dockingRing = (type, entityId,  relationModificationFunction) => {
+
+const dockingRing = (type, entityId) => {
     const ring = document.createElement('div');
     switch (type) {
         case 'painting': {
             ring.className = 'docking-ring left';
             ring.onpointerdown = (e) => {
                 e.stopPropagation();
-                console.log("PAINTING RING CLICKED");
-                console.log("Painting ID:", entityId);
                 selectedChildId = entityId;
                 selectedParentId = null;
                 onDrawingStarted(e);
@@ -116,7 +118,7 @@ const dockingRing = (type, entityId,  relationModificationFunction) => {
             ring.onpointerup = (e) => {
                 e.stopPropagation();
                 selectedChildId = entityId;
-                onDrawingReleased(relationModificationFunction);
+                onDrawingReleased();
             };
             break;
         }
@@ -124,8 +126,6 @@ const dockingRing = (type, entityId,  relationModificationFunction) => {
             ring.className = 'docking-ring right';
             ring.onpointerdown = (e) => {
                 e.stopPropagation();
-                console.log("ARTIST RING CLICKED");
-                console.log("Artist ID:", entityId);
                 selectedParentId = entityId;
                 selectedChildId = null;
                 onDrawingStarted(e);
@@ -133,13 +133,14 @@ const dockingRing = (type, entityId,  relationModificationFunction) => {
             ring.onpointerup = (e) => {
                 e.stopPropagation();
                 selectedParentId = entityId;
-                onDrawingReleased(relationModificationFunction);
+                onDrawingReleased();
             };
             break;
         }
     }
     return ring;
 };
+
 
 const onDrawingStarted = (e) => {
     isDrawing = true;
@@ -151,6 +152,7 @@ const onDrawingStarted = (e) => {
     graph.append(drawingLine);
     updateTempLine(e);
 };
+
 
 const updateTempLine = (e) => {
     if (!drawingLine) return;
@@ -165,18 +167,17 @@ const updateTempLine = (e) => {
     drawingLine.style.transform = `rotate(${angle}deg)`;
 };
 
-const onDrawingReleased = (relationModificationFunction) => {
+
+/// removes the drawing line and updates the relation if a valid selection has been made.
+const onDrawingReleased = () => {
     if (drawingLine) {
         drawingLine.remove();
         drawingLine = null;
     }
     isDrawing = false;
-    console.log("selected child:", selectedChildId);
-    console.log("selected parent:", selectedParentId);
     if (selectedChildId !== null && selectedParentId !== null) {
         selectedArtworks.push(selectedChildId.toString())
-        console.log(selectedArtworks)
-        relationModificationFunction(selectedArtworks);
+        modifyRelation(selectedArtworks);
         const parentBox = getBoxByEntityId(selectedParentId);
         const childBox = getBoxByEntityId(selectedChildId);
         const link = createLink(parentBox, childBox);
@@ -186,6 +187,7 @@ const onDrawingReleased = (relationModificationFunction) => {
     selectedParentId = null;
 };
 
+
 const cancelDrawing = () => {
     drawingLine?.remove();
     drawingLine = null;
@@ -193,6 +195,7 @@ const cancelDrawing = () => {
     selectedChildId = null;
     selectedParentId = null;
 };
+
 
 /* Builds Div Element for a Link */
 const createLink = (fromBox, toBox) => {
@@ -208,13 +211,13 @@ const createLink = (fromBox, toBox) => {
     return link;
 };
 
+
+/// removes the clicked relation
 const onLinkClicked = (artworkId)=>{
-    console.log(artworkId)
     selectedArtworks = selectedArtworks.filter(id => id !== artworkId.toString());
-    console.log("artwork with id: " + artworkId + " removed.")
-    console.log(selectedArtworks)
     modifyRelation(selectedArtworks)
 }
+
 
 // Start either drawing or dragging
 document.addEventListener('pointerdown', (e) => {
@@ -265,9 +268,9 @@ document.addEventListener('pointerup', (e) => {
     dragged = null;
 });
 
+
 const getGraphPosition = (e) => {
     const rect = graph.getBoundingClientRect();
-
     return {
         x: e.clientX - rect.left - graph.clientLeft + graph.scrollLeft,
         y: e.clientY - rect.top - graph.clientTop + graph.scrollTop

@@ -45,10 +45,7 @@ const connectorProjector = (workbenchController) => {
                             <!-- filled later -->
                         </div>                     
                         <button class="submit" type="button" commandfor="${rel_meta.relationId}_selection_dialog" command="close">
-                            Submit
-                        </button>                
-                        <button type="button" commandfor="${rel_meta.relationId}_selection_dialog" command="close">
-                            Cancel
+                            Save and Close
                         </button>
                        </div>
                     </dialog>
