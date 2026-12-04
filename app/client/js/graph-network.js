@@ -201,8 +201,20 @@ const createLink = (fromBox, toBox) => {
     link.setAttribute('x', fromBox.querySelector('.docking-ring').getAttribute('name'));
     link.setAttribute('y', toBox.querySelector('.docking-ring').getAttribute('name'));
     link.innerHTML = '<a></a><b></b><c></c><d></d>';
+    link.addEventListener('click', (e) => {
+        onLinkClicked(toBox.dataset.entityId);
+        link.remove();
+    })
     return link;
 };
+
+const onLinkClicked = (artworkId)=>{
+    console.log(artworkId)
+    selectedArtworks = selectedArtworks.filter(id => id !== artworkId.toString());
+    console.log("artwork with id: " + artworkId + " removed.")
+    console.log(selectedArtworks)
+    modifyRelation(selectedArtworks)
+}
 
 // Start either drawing or dragging
 document.addEventListener('pointerdown', (e) => {
