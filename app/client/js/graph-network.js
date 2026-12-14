@@ -88,14 +88,23 @@ const createBox = (type, label, left, top, counters, entity, relationModificatio
     img.src = entity.pictureUrl ?? AVATAR_URL;
     icon.append(img);
 
+    const textContainer = document.createElement('div');
+    textContainer.className = 'text-container';
+
     const text = document.createElement('span');
     text.className = 'label';
     text.textContent = label;
 
+    const epoch = document.createElement('span');
+    epoch.className = 'epoch';
+    epoch.textContent = entity.material ?? '';
+
+    textContainer.append(text, epoch);
+
     const ring = dockingRing(type, entity.id);
     ring.setAttribute('name', `--${type}-ring-${counters[type]}`);
 
-    box.append(icon, text, ring);
+    box.append(icon, textContainer, ring);
     return box;
 };
 

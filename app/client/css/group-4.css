@@ -1,5 +1,5 @@
 :root {
-    --pill-height: 3rem;
+    --pill-height: 4rem;
     --expanded-height: 20rem;
     --space-m: 4px;
 }
@@ -56,14 +56,14 @@ img {
     .docking-ring {
         anchor-name: attr(name type(<custom-ident>));
         z-index: 10;
-        width: 20px;
-        height: 20px;
+        width: 15px;
+        height: 15px;
         min-height: 0;
         border-radius: 100%;
         border: solid black 1px;
         position: absolute;
         top: calc(50% - 10px);
-        background-color: rgb(202, 202, 202);
+        background-color: lightgray;
         cursor: pointer;
     }
 
@@ -125,16 +125,30 @@ img {
     align-items: center;
     justify-content: flex-start;
     gap: 8px;
-    width: calc(var(--pill-height)*5);
+    width: calc(var(--pill-height)*4);
     height: var(--pill-height);
     min-height: var(--pill-height);
     padding: 8px 8px 8px 32px;
     box-sizing: border-box;
-    border-radius: 1rem;
+    border-radius: 0.8rem;
     transition: height 0.3s, border-radius 0.3s;
     transition-timing-function: ease-in-out;
     border: solid 1.5px;
-    padding: 0.5rem;
+    padding: 1rem;
+}
+
+.box .text-container {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.box .epoch {
+    font-size: 0.75rem;
+    opacity: 0.7;
 }
 
 /* Image */
@@ -156,10 +170,8 @@ img {
 
 /* Title */
 .box .label {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
-    text-align: left;
+    font-weight: bold;
+    margin: 0 0 0.25rem 0;
 }
 
 /* Keep docking rings positioned independently */
@@ -173,13 +185,13 @@ img {
 }
 
 .box.artist {
-    background: #ffe2cd;
+    background: #ffefe4;
     border-color: #946645;
     color: #1d0c00;
 }
 
 .box.painting {
-    background: #ecd2f6;
+    background: #f7e7fd;
     border-color: #814c95;
     color: #14001c;
 }
@@ -250,7 +262,7 @@ img {
 .link {
     pointer-events: none;
     /* lines never block clicks or drags on the boxes */
-    --b: 1.5px;
+    --b: 4px;
     /* line thickness */
     --s: 0px;
     /* box size */
@@ -296,9 +308,9 @@ img {
     content: "";
     position: absolute;
     inset: calc(-1*var(--b));
-    border: var(--b) solid #556270;
+    border: var(--b) solid lightgray;
     display: if(style(calc(sign(1cqw)*sign(1cqh))=0):none);
-    transition: .3s linear;
+    transition: .1s linear;
     pointer-events: auto;
 }
 
