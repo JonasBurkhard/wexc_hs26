@@ -10,6 +10,18 @@ dialog {
     animation-name: stretch_open;
     animation-duration: 0.3s;
     animation-timing-function: ease-in-out;
+    background-color: #fffcf8;
+    background-image: radial-gradient(circle, #2818003e 1.5px, transparent 1.5px);
+    background-size: 3rem 3rem;
+}
+
+.close-button{
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    color: rgb(34, 14, 1);
+    padding: 0.8rem;
+    aspect-ratio: 1;
 }
 
 @keyframes stretch_open {
@@ -52,6 +64,11 @@ img {
         position: absolute;
         top: calc(50% - 10px);
         background-color: rgb(202, 202, 202);
+        cursor: pointer;
+    }
+
+    .docking-ring:hover{
+        background-color: #8e7658;
     }
 
     .docking-ring.left {
@@ -68,10 +85,10 @@ img {
     height: 3px;
     min-height: 3px;
     max-height: 3px;
-    background: #3498db;
+    background: #51422e;
     transform-origin: 0 50%;
     pointer-events: none;
-    z-index: 1000;
+    z-index: 1;
 }
 
 @keyframes docking-pulse {
@@ -80,7 +97,7 @@ img {
     }
     50% {
         transform: scale(1.15);
-        filter: brightness(130%);
+        filter: brightness(120%);
     }
 }
 
@@ -113,9 +130,11 @@ img {
     min-height: var(--pill-height);
     padding: 8px 8px 8px 32px;
     box-sizing: border-box;
-    border-radius: calc(var(--pill-height)/2);
+    border-radius: 1rem;
     transition: height 0.3s, border-radius 0.3s;
     transition-timing-function: ease-in-out;
+    border: solid 1.5px;
+    padding: 0.5rem;
 }
 
 /* Image */
@@ -154,11 +173,15 @@ img {
 }
 
 .box.artist {
-    background: #FA6900;
+    background: #ffe2cd;
+    border-color: #946645;
+    color: #1d0c00;
 }
 
 .box.painting {
-    background: #9B59B6;
+    background: #ecd2f6;
+    border-color: #814c95;
+    color: #14001c;
 }
 
 /* Starting positions of the boxes written in the HTML (JS sets left/top for new ones) */
