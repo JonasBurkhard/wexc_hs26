@@ -144,6 +144,8 @@ const dockingRing = (type, entityId) => {
 
 const onDrawingStarted = (e) => {
     isDrawing = true;
+    updateAvailableRings();
+    graph.classList.add('drawing');
     const pos = getGraphPosition(e);
     startX = pos.x;
     startY = pos.y;
@@ -152,7 +154,6 @@ const onDrawingStarted = (e) => {
     graph.append(drawingLine);
     updateTempLine(e);
 };
-
 
 const updateTempLine = (e) => {
     if (!drawingLine) return;
@@ -175,8 +176,9 @@ const onDrawingReleased = () => {
         drawingLine = null;
     }
     isDrawing = false;
+    graph.classList.remove('drawing');
     if (selectedChildId !== null && selectedParentId !== null) {
-        selectedArtworks.push(selectedChildId.toString())
+        selectedArtworks.push(selectedChildId.toString());
         modifyRelation(selectedArtworks);
         const parentBox = getBoxByEntityId(selectedParentId);
         const childBox = getBoxByEntityId(selectedChildId);
@@ -187,15 +189,14 @@ const onDrawingReleased = () => {
     selectedParentId = null;
 };
 
-
 const cancelDrawing = () => {
     drawingLine?.remove();
     drawingLine = null;
     isDrawing = false;
+    graph.classList.remove('drawing'); // Stop pulsing
     selectedChildId = null;
     selectedParentId = null;
 };
-
 
 /* Builds Div Element for a Link */
 const createLink = (fromBox, toBox) => {
@@ -275,4 +276,16 @@ const getGraphPosition = (e) => {
         x: e.clientX - rect.left - graph.clientLeft + graph.scrollLeft,
         y: e.clientY - rect.top - graph.clientTop + graph.scrollTop
     };
+};
+
+
+const updateAvailableRings = () => {
+    const assignedIds = new Set(selectedArtworks);
+    graph.querySelectorAll('.docking-ring.left').forEach(ring => {
+        const entityId = ring.parentElement.dataset.entityId;
+        ring.classList.toggle(
+            'available',
+            !assignedIds.has(entityId.toString())
+        );
+    });
 };

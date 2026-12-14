@@ -51,7 +51,7 @@ img {
         border: solid black 1px;
         position: absolute;
         top: calc(50% - 10px);
-        background-color: white;
+        background-color: rgb(202, 202, 202);
     }
 
     .docking-ring.left {
@@ -73,6 +73,21 @@ img {
     pointer-events: none;
     z-index: 1000;
 }
+
+@keyframes docking-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.15);
+        filter: brightness(130%);
+    }
+}
+
+#graph.drawing .docking-ring.available {
+    animation: docking-pulse 1.5s ease-in-out infinite;
+}
+
 
 /* Graph network */
 
@@ -212,11 +227,11 @@ img {
 .link {
     pointer-events: none;
     /* lines never block clicks or drags on the boxes */
-    --b: 10px;
+    --b: 1.5px;
     /* line thickness */
     --s: 0px;
     /* box size */
-    --d: 150px;
+    --d: 50px;
     /* offset */
 
     --x: attr(x type(<custom-ident>));
